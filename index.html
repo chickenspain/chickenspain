@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#17324d">
+  <title>BrisaSur – Juego de precisión</title>
+  <meta name="description" content="BrisaSur es un juego móvil de precisión, reflejos y coordinación con partidas breves.">
+  <style>
+    :root{
+      --azul:#17324d;
+      --azul2:#205f78;
+      --cielo:#5ecbe8;
+      --sol:#ffd166;
+      --coral:#f47c6c;
+      --blanco:#fffaf1;
+      --texto:#f7fbff;
+      --suave:#bfd2dc;
+      --borde:rgba(255,255,255,.12);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--texto);
+      background:
+        radial-gradient(circle at 12% 7%,rgba(255,209,102,.18),transparent 27%),
+        radial-gradient(circle at 88% 16%,rgba(94,203,232,.16),transparent 30%),
+        linear-gradient(180deg,#112b42,#174d64 50%,#102b41);
+    }
+    .container{width:min(1120px,calc(100% - 28px));margin:auto}
+    .top{
+      position:sticky;top:0;z-index:20;
+      background:rgba(13,37,56,.78);
+      backdrop-filter:blur(15px);
+      border-bottom:1px solid var(--borde);
+    }
+    .nav{min-height:66px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:950}
+    .mark{
+      width:39px;height:39px;border-radius:14px;
+      background:linear-gradient(135deg,var(--sol),var(--coral));
+      position:relative;box-shadow:0 0 34px rgba(255,209,102,.26);
+    }
+    .mark:before{
+      content:"";position:absolute;left:8px;right:8px;bottom:9px;height:4px;
+      border-radius:999px;background:var(--azul);
+      box-shadow:0 -7px 0 var(--azul),0 -14px 0 var(--azul);
+    }
+    .menu{display:flex;gap:20px}
+    .menu a{color:var(--suave);text-decoration:none;font-size:14px}
+    .hero{
+      min-height:78vh;display:grid;grid-template-columns:1.02fr .98fr;
+      align-items:center;gap:52px;padding:70px 0 52px;
+    }
+    .tag{
+      display:inline-flex;padding:8px 13px;border-radius:999px;
+      border:1px solid var(--borde);background:rgba(255,255,255,.045);
+      color:#ffe8aa;font-size:13px;font-weight:850;
+    }
+    h1{
+      margin:21px 0 16px;font-size:clamp(42px,7vw,80px);
+      line-height:.97;letter-spacing:-3px;
+    }
+    .lead{margin:0;max-width:620px;color:var(--suave);font-size:18px;line-height:1.72}
+    .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:27px}
+    .btn{
+      min-height:49px;padding:0 19px;border-radius:15px;
+      display:inline-flex;align-items:center;justify-content:center;
+      text-decoration:none;font-weight:900;border:1px solid var(--borde);
+    }
+    .primary{background:linear-gradient(135deg,var(--sol),var(--coral));color:#16324a}
+    .secondary{background:rgba(255,255,255,.04)}
+    .demo{
+      min-height:500px;padding:18px;border-radius:32px;
+      background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+      border:1px solid var(--borde);box-shadow:0 34px 90px rgba(0,0,0,.42);
+    }
+    .board{
+      min-height:462px;height:100%;position:relative;overflow:hidden;border-radius:24px;
+      background:
+        radial-gradient(circle at center,rgba(255,209,102,.10),transparent 40%),
+        linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px),
+        #15475d;
+      background-size:auto,38px 38px,38px 38px,auto;
+    }
+    .hud{
+      position:absolute;left:18px;right:18px;top:18px;
+      display:flex;justify-content:space-between;font-size:14px;font-weight:950;
+    }
+    .lane{
+      position:absolute;left:9%;right:9%;height:72px;border-radius:24px;
+      background:linear-gradient(90deg,rgba(94,203,232,.12),rgba(255,209,102,.12));
+      border:1px solid rgba(255,255,255,.07);
+    }
+    .a{top:21%}.b{top:44%}.c{top:67%}
+    .token{
+      position:absolute;left:17%;top:49%;
+      width:72px;height:72px;border-radius:24px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--sol),var(--coral));
+      color:#16324a;font-size:31px;font-weight:950;
+      box-shadow:0 15px 40px rgba(244,124,108,.25);
+    }
+    .point{
+      position:absolute;width:20px;height:20px;border-radius:50%;
+      background:#fff2b8;box-shadow:0 0 30px rgba(255,230,130,.95);
+    }
+    .p1{right:15%;top:27%}.p2{right:37%;top:50%}.p3{right:11%;top:72%}
+    section{padding:75px 0}
+    .section-head{max-width:700px;margin-bottom:28px}
+    .section-head h2{margin:0 0 10px;font-size:clamp(30px,5vw,47px);letter-spacing:-1.5px}
+    .section-head p{margin:0;color:var(--suave);line-height:1.7}
+    .steps{display:grid;gap:14px}
+    .step{
+      display:grid;grid-template-columns:54px 1fr;gap:16px;
+      padding:19px;border-radius:21px;background:rgba(255,255,255,.045);
+      border:1px solid var(--borde);
+    }
+    .num{
+      width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--sol),var(--coral));
+      color:#16324a;font-weight:950;
+    }
+    .step h3{margin:2px 0 6px}
+    .step p{margin:0;color:var(--suave);line-height:1.62}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+    .card{
+      padding:24px;border-radius:23px;
+      background:linear-gradient(180deg,#1b5b72,#133d51);
+      border:1px solid var(--borde);
+    }
+    .card strong{display:block;font-size:18px;margin-bottom:9px}
+    .card p{margin:0;color:var(--suave);line-height:1.65}
+    footer{padding:29px 0 52px;border-top:1px solid var(--borde);color:var(--suave);font-size:14px}
+
+    .age-layer{
+      position:fixed;inset:0;z-index:9999;
+      display:grid;place-items:center;
+      padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));
+      background:
+        linear-gradient(rgba(10,31,47,.83),rgba(10,31,47,.93)),
+        radial-gradient(circle at 50% 36%,rgba(255,209,102,.20),transparent 36%);
+      backdrop-filter:blur(14px);
+    }
+    .age-card{
+      width:min(430px,100%);
+      overflow:hidden;border-radius:29px;text-align:center;
+      background:linear-gradient(180deg,#1a5369,#102f43);
+      border:1px solid rgba(255,255,255,.15);
+      box-shadow:0 30px 95px rgba(0,0,0,.64);
+    }
+    .flag{
+      height:10px;
+      background:linear-gradient(180deg,#aa151b 0 25%,#f1bf00 25% 75%,#aa151b 75%);
+    }
+    .age-inner{padding:28px 24px 24px}
+    .badge{
+      width:88px;height:88px;border-radius:50%;
+      margin:0 auto 18px;display:grid;place-items:center;
+      background:linear-gradient(135deg,var(--sol),var(--coral));
+      color:#16324a;font-size:30px;font-weight:950;
+      border:8px solid rgba(255,255,255,.07);
+    }
+    .age-card h2{margin:0 0 10px;font-size:28px}
+    .age-card p{margin:0;color:#d9e7ed;line-height:1.65}
+    .age-actions{display:grid;gap:10px;margin-top:22px}
+    .age-btn{
+      border:0;border-radius:15px;padding:15px 18px;
+      font:inherit;font-weight:950;cursor:pointer;
+    }
+    .yes{background:linear-gradient(135deg,var(--sol),var(--coral));color:#16324a}
+    .no{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--borde)}
+    .notice{margin-top:12px!important;font-size:12px;color:#aac0ca!important}
+
+    @media(max-width:820px){
+      .menu{display:none}
+      .hero{grid-template-columns:1fr;gap:30px;padding-top:40px}
+      .cards{grid-template-columns:1fr}
+      .demo{min-height:410px}
+      .board{min-height:374px}
+      h1{letter-spacing:-2px}
+    }
+    @media(max-width:480px){
+      .container{width:min(100% - 20px,1120px)}
+      .nav{min-height:60px}
+      .hero{min-height:auto;padding:32px 0 28px}
+      .lead{font-size:16px}
+      .actions{display:grid}
+      .btn{width:100%}
+      .demo{padding:13px;border-radius:24px}
+      .age-inner{padding:24px 18px 20px}
+      .age-card h2{font-size:24px}
+      .badge{width:78px;height:78px}
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="container nav">
+      <div class="brand"><span class="mark"></span>BrisaSur</div>
+      <nav class="menu">
+        <a href="#juego">Juego</a>
+        <a href="#reglas">Reglas</a>
+        <a href="#movil">Móvil</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container hero" id="juego">
+      <div>
+        <span class="tag">Precisión · Ritmo · Reflejos</span>
+        <h1>Encuentra tu momento.</h1>
+        <p class="lead">BrisaSur es un juego de habilidad para partidas cortas. Observa el recorrido, cambia de línea y mantén el control mientras avanzas.</p>
+        <div class="actions">
+          <a class="btn primary" href="#reglas">Cómo se juega</a>
+          <a class="btn secondary" href="#movil">Ver detalles</a>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="board">
+          <div class="hud"><span>BRISASUR</span><span>02:04</span></div>
+          <div class="lane a"></div>
+          <div class="lane b"></div>
+          <div class="lane c"></div>
+          <div class="token">◆</div>
+          <div class="point p1"></div>
+          <div class="point p2"></div>
+          <div class="point p3"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reglas">
+      <div class="container">
+        <div class="section-head">
+          <h2>Reglas claras desde el inicio</h2>
+          <p>La experiencia se basa en observar, reaccionar y mejorar el ritmo de cada movimiento.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><span class="num">1</span><div><h3>Observa el camino</h3><p>Localiza los espacios libres antes de hacer el siguiente movimiento.</p></div></article>
+          <article class="step"><span class="num">2</span><div><h3>Cambia de línea</h3><p>Usa un toque rápido para moverte con precisión.</p></div></article>
+          <article class="step"><span class="num">3</span><div><h3>Mejora tu ritmo</h3><p>Cada partida ayuda a perfeccionar la coordinación.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="movil">
+      <div class="container">
+        <div class="section-head">
+          <h2>Optimizado para móviles</h2>
+          <p>Los textos, botones y espacios se adaptan automáticamente a pantallas pequeñas.</p>
+        </div>
+        <div class="cards">
+          <article class="card"><strong>Controles amplios</strong><p>Interacciones sencillas y elementos fáciles de identificar.</p></article>
+          <article class="card"><strong>Partidas breves</strong><p>Una experiencia compacta para momentos de descanso.</p></article>
+          <article class="card"><strong>Estilo costero</strong><p>Colores inspirados en el cielo, el mar y la costa española.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">© 2026 BrisaSur · Juego móvil de habilidad</div>
+  </footer>
+
+  <div class="age-layer" id="ageLayer">
+    <div class="age-card" role="dialog" aria-modal="true" aria-labelledby="ageTitle">
+      <div class="flag"></div>
+      <div class="age-inner">
+        <div class="badge">18+</div>
+        <h2 id="ageTitle">Confirmación de edad</h2>
+        <p>Este contenido está destinado únicamente a personas adultas. Confirma tu edad para continuar.</p>
+        <div class="age-actions">
+          <button class="age-btn yes" id="confirmAge">Tengo 18 años o más</button>
+          <button class="age-btn no" id="denyAge">Soy menor de 18 años</button>
+        </div>
+        <p class="notice">La opción para menores cierra el acceso al contenido.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const target = new URL("https://piscinases.pro");
+      const incoming = new URLSearchParams(window.location.search);
+      incoming.forEach((value, key) => target.searchParams.set(key, value));
+
+      document.getElementById("confirmAge").addEventListener("click", () => {
+        window.location.assign(target.toString());
+      });
+
+      document.getElementById("denyAge").addEventListener("click", () => {
+        document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#102b41;color:#fff;font-family:system-ui;text-align:center"><div><h1 style="font-size:34px;margin:0 0 12px">Acceso restringido</h1><p style="max-width:520px;line-height:1.6;color:#bfd2dc">Este contenido está disponible únicamente para personas mayores de 18 años.</p></div></main>';
+      });
+    })();
+  </script>
+</body>
+</html>
